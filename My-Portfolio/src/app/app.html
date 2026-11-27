@@ -1,0 +1,175 @@
+
+<div class="container">
+
+  <h1>Product Management System</h1>
+  <p class="subtitle">Manage your products easily</p>
+
+  <!-- Product Summary -->
+  <div class="summary-container">
+
+    <div class="summary-card">
+      <h3>Total Products</h3>
+      <p>{{ totalProducts }}</p>
+    </div>
+
+    <div class="summary-card">
+      <h3>Total Quantity</h3>
+      <p>{{ totalQuantity }}</p>
+    </div>
+
+    <div class="summary-card">
+      <h3>Total Value</h3>
+      <p>{{ totalValue | number:'1.2-2' }}</p>
+    </div>
+
+  </div>
+
+  <!-- Product Form -->
+  <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
+
+    <div class="form-group">
+      <label>Product Name</label>
+      <input type="text" formControlName="name"
+        placeholder="Enter product name" />
+
+      @if (productForm.controls.name.touched &&
+           productForm.controls.name.invalid) {
+        <small class="error">Product name is required.</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label>Price</label>
+      <input type="number" formControlName="price"
+        min="0.01" step="0.01" placeholder="Enter price" />
+
+      @if (productForm.controls.price.touched &&
+           productForm.controls.price.invalid) {
+        <small class="error">Price must be greater than zero.</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label>Quantity</label>
+      <input type="number" formControlName="quantity"
+        min="1" step="1" placeholder="Enter quantity" />
+
+      @if (productForm.controls.quantity.touched &&
+           productForm.controls.quantity.invalid) {
+        <small class="error">Quantity must be at least 1.</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label>Product Category</label>
+      <input type="text" formControlName="category"
+        placeholder="Enter category" />
+
+      @if (productForm.controls.category.touched &&
+           productForm.controls.category.invalid) {
+        <small class="error">Category is required.</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <textarea formControlName="description"
+        placeholder="Enter product description"></textarea>
+    </div>
+
+    <div class="form-buttons">
+      <button type="submit" class="save-btn">
+        {{ editIndex !== null ? 'Update Product' : 'Save Product' }}
+      </button>
+
+      @if (editIndex !== null) {
+        <button type="button" class="cancel-btn"
+          (click)="cancelEdit()">
+          Cancel
+        </button>
+      }
+    </div>
+
+  </form>
+
+  <!-- Product List -->
+  <div class="list-header">
+    <h2>Product List</h2>
+    <span class="product-count">
+      Total Products: {{ totalProducts }}
+    </span>
+  </div>
+
+  <!-- Search and Filter -->
+  <div class="search-filter">
+
+    <input
+      type="text"
+      placeholder="Search product..."
+      [value]="searchTerm"
+      (input)="searchTerm = $any($event.target).value"
+    />
+
+    <select
+      [value]="selectedCategory"
+      (change)="selectedCategory = $any($event.target).value"
+    >
+      <option value="">All Categories</option>
+
+      @for (category of categories; track category) {
+        <option [value]="category">{{ category }}</option>
+      }
+    </select>
+
+  </div>
+
+  <!-- Product Table -->
+  <div class="table-wrapper">
+    <table>
+
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (item of filteredProducts; track item.index) {
+          <tr>
+            <td>{{ item.product.name }}</td>
+            <td>{{ item.product.price }}</td>
+            <td>{{ item.product.quantity }}</td>
+            <td>{{ item.product.category }}</td>
+            <td>{{ item.product.description || '-' }}</td>
+
+            <td class="action-buttons">
+              <button type="button" class="edit-btn"
+                (click)="editProduct(item.index)">
+                Edit
+              </button>
+
+              <button type="button" class="delete-btn"
+                (click)="deleteProduct(item.index)">
+                Delete
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty-message">
+              No matching products found.
+            </td>
+          </tr>
+        }
+
+      </tbody>
+    </table>
+  </div>
+
+</div>
